@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Reminder 💕</title>
+    <style>
+        :root {
+            --bg-color: #ffeef2;
+            --card-color: #ffffff;
+            --primary-pink: #ff7597;
+            --dark-pink: #e05376;
+            --text-color: #5c4146;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        /* Cute Grid Background */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(#ffccd7 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        .container {
+            text-align: center;
+            background: var(--card-color);
+            padding: 30px 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(255, 117, 151, 0.15);
+            max-width: 450px;
+            width: 90%;
+            border: 3px solid #ffccd7;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--dark-pink);
+        }
+
+        p.subtitle {
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+            color: #8c7377;
+        }
+
+        /* The Main Button */
+        .heart-btn {
+            background-color: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 15px 32px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--dark-pink), 0 8px 20px rgba(255, 117, 151, 0.3);
+            transition: all 0.1s ease;
+            outline: none;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .heart-btn:hover {
+            background-color: #ff85a2;
+        }
+
+        .heart-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 var(--dark-pink), 0 4px 10px rgba(255, 117, 151, 0.3);
+        }
+
+        /* Compliment Display Area */
+        .compliment-box {
+            margin-top: 35px;
+            min-height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--dark-pink);
+            transition: all 0.3s ease;
+        }
+
+        .fade-in {
+            animation: fadeInPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes fadeInPop {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Love Meter */
+        .meter-container {
+            margin-top: 25px;
+            background: #fff0f3;
+            border-radius: 10px;
+            padding: 4px;
+            border: 1px solid #ffccd7;
+        }
+
+        .meter-bar {
+            height: 12px;
+            width: 5%;
+            background: linear-gradient(90deg, var(--primary-pink), var(--dark-pink));
+            border-radius: 8px;
+            transition: width 0.3s ease;
+        }
+
+        .meter-label {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            color: #a68a8f;
+            display: block;
+        }
+
+        /* Confetti Particles */
+        .confetti {
+            position: absolute;
+            pointer-events: none;
+            animation: fall 1.2s ease-out forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(150px) scale(0.4) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Hey Handsome! 👋</h1>
+        <p class="subtitle">Press the button whenever you need a reminder.</p>
+        
+        <button class="heart-btn" id="loveBtn">
+            Press For Love 💖
+        </button>
+
+        <div class="compliment-box" id="complimentDisplay">
+            (Click the button to start!)
+        </div>
+
+        <div class="meter-container">
+            <div class="meter-bar" id="loveMeter"></div>
+        </div>
+        <span class="meter-label" id="meterLabel">Love Level: 5%</span>
+    </div>
+
+    <script>
+        // --- 📝 EDIT YOUR COMPLIMENTS HERE ---
+        const compliments = [
+            "Your smile effortlessly makes my entire day brighter. 😊",
+            "I am so incredibly proud of you and how hard you work.",
+            "You are my favorite person to absolute do nothing with. 🛋️",
+            "Just a reminder: you look incredibly handsome today.",
+            "Thank you for being my safe space and my biggest comfort.",
+            "My favorite place in the world is right next to you. 🌎",
+            "You have the kindest heart, and I'm so lucky you share it with me.",
+            "You are my absolute best friend and my favorite plot twist. 💖",
+            "Even when things get messy, you're the one I want by my side.",
+            "You make me laugh harder than anyone else can! 😂"
+        ];
+
+        const btn = document.getElementById('loveBtn');
+        const display = document.getElementById('complimentDisplay');
+        const meter = document.getElementById('loveMeter');
+        const label = document.getElementById('meterLabel');
+        
+        let clicks = 0;
+        let lastIndex = -1;
+
+        btn.addEventListener('click', () => {
+            // 1. Select a random compliment (without repeating the immediate last one)
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * compliments.length);
+            } while (randomIndex === lastIndex && compliments.length > 1);
+            
+            lastIndex = randomIndex;
+
+            // 2. Display text with pop animation
+            display.classList.remove('fade-in');
+            void display.offsetWidth; // Trigger CSS reflow
+            display.textContent = compliments[randomIndex];
+            display.classList.add('fade-in');
+
+            // 3. Update Love Meter
+            clicks++;
+            let progress = Math.min(5 + (clicks * 10), 100);
+            meter.style.width = progress + '%';
+            
+            if (progress >= 100) {
+                label.textContent = "Love Level: Overflowing! 🎉❤️";
+            } else {
+                label.textContent = `Love Level: ${progress}%`;
+            }
+
+            // 4. Spawn Heart Confetti
+            createConfetti();
+        });
+
+        function createConfetti() {
+            const btnRect = btn.getBoundingClientRect();
+            
+            // Create 8 little floating hearts per click
+            for (let i = 0; i < 8; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'confetti';
+                heart.innerHTML = ['❤️', '💖', '✨', '🌸'][Math.floor(Math.random() * 4)];
+                
+                // Position around the button
+                heart.style.left = (btnRect.left + (btnRect.width / 2) + (Math.random() * 100 - 50)) + 'px';
+                heart.style.top = (btnRect.top + 'px');
+                heart.style.fontSize = (Math.random() * 10 + 14) + 'px';
+                
+                // Random horizontal drift
+                heart.style.setProperty('--drift', (Math.random() * 100 - 50) + 'px');
+                
+                document.body.appendChild(heart);
+                
+                // Clean up elements after animation ends
+                setTimeout(() => heart.remove(), 1200);
+            }
+        }
+    </script>
+</body>
+</html>
